@@ -152,7 +152,26 @@ export const fetchGrandmasters = async (
       }
     })
     
-    const players = await Promise.all(grandmasterPromises)
+    let players = await Promise.all(grandmasterPromises)
+    
+    try {
+      const myProfileData = await fetchPlayerData('julianErnest')
+      const myProfile = {
+        username: 'julianErnest',
+        title: 'TGM (The Grandest Master)', // Not a GM, but the creator!
+        name: myProfileData.name,
+        location: myProfileData.location,
+        country: myProfileData.country,
+        last_online: myProfileData.last_online,
+        joined: myProfileData.joined,
+        followers: myProfileData.followers,
+        avatar: myProfileData.avatar
+      }
+      players = [myProfile, ...players]
+    } catch (err) {
+      console.warn('Failed to fetch julianErnest profile', err)
+      // If we can't fetch the profile, just continue without it
+    }
     
     return {
       players,

@@ -10,7 +10,7 @@ import {
   PaginationNext, 
   PaginationPrevious 
 } from '../components/ui/pagination'
-import { Loader2, AlertCircle } from 'lucide-react'
+import { Loader2, AlertCircle, Crown, Sparkles } from 'lucide-react'
 import { useGrandmasters } from '../hooks/useGrandmasters'
 import type { Grandmaster } from '../services/chessApi'
 
@@ -24,6 +24,9 @@ function GrandmastersList() {
   const grandmasters: Grandmaster[] = data?.players || []
   const total = data?.total || 0
   const hasMore = data?.hasMore || false
+
+  // Special profile check - the quirky easter egg! 🎉
+  const isTheGrandestMaster = (username: string) => username.toLowerCase() === 'julianErnest'
 
   if (isLoading) {
     return (
@@ -63,53 +66,81 @@ function GrandmastersList() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {grandmasters.map((gm) => (
-          <Link key={gm.username} to={`/player/${gm.username}`}>
-            <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full flex flex-col">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    {gm.avatar ? (
-                      <img 
-                        src={gm.avatar} 
-                        alt={`${gm.username} avatar`}
-                        className="w-10 h-10 rounded-full object-cover border-2 border-muted"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none'
-                        }}
-                      />
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center border-2 border-muted">
-                        <span className="text-lg">♟️</span>
-                      </div>
-                    )}
-                    <CardTitle className="text-lg">{gm.username}</CardTitle>
+        {grandmasters.map((gm) => {
+          const isSpecial = isTheGrandestMaster(gm.username)
+          return (
+            <Link key={gm.username} to={`/player/${gm.username}`}>
+              <Card className={`hover:shadow-lg transition-all cursor-pointer h-full flex flex-col ${
+                isSpecial 
+                  ? 'ring-2 ring-yellow-400 bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 shadow-yellow-200 dark:shadow-yellow-900/20' 
+                  : ''
+              }`}>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      {isSpecial && (
+                        <div className="relative">
+                          <Sparkles className="w-6 h-6 text-yellow-500 animate-pulse" />
+                        </div>
+                      )}
+                      {gm.avatar ? (
+                        <img 
+                          src={gm.avatar} 
+                          alt={`${gm.username} avatar`}
+                          className={`w-10 h-10 rounded-full object-cover border-2 ${
+                            isSpecial ? 'border-yellow-400' : 'border-muted'
+                          }`}
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none'
+                          }}
+                        />
+                      ) : (
+                        <div className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center border-2 ${
+                          isSpecial ? 'border-yellow-400' : 'border-muted'
+                        }`}>
+                          <span className="text-lg">♟️</span>
+                        </div>
+                      )}
+                      <CardTitle className={`text-lg ${isSpecial ? 'text-yellow-700 dark:text-yellow-300' : ''}`}>
+                        {gm.username}
+                        {isSpecial && <Crown className="w-4 h-4 inline ml-2 text-yellow-500" />}
+                      </CardTitle>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {isSpecial ? (
+                        <Badge variant="outline" className="bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-600">
+                          <Crown className="w-3 h-3 mr-1" />
+                          {gm.title}
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary">{gm.title}</Badge>
+                      )}
+                    </div>
                   </div>
-                  <Badge variant="secondary">{gm.title}</Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="flex-1 flex flex-col justify-between">
-                <div>
-                  {gm.name && (
-                    <p className="text-sm text-muted-foreground mb-2">
-                      {gm.name}
+                </CardHeader>
+                <CardContent className="flex-1 flex flex-col justify-between">
+                  <div>
+                    {gm.name && (
+                      <p className="text-sm text-muted-foreground mb-2">
+                        {gm.name}
+                      </p>
+                    )}
+                    {gm.location && (
+                      <p className="text-sm text-muted-foreground mb-1">
+                        📍 {gm.location}
+                      </p>
+                    )}
+                  </div>
+                  {gm.followers && (
+                    <p className="text-xs text-muted-foreground mt-auto">
+                      👥 {gm.followers.toLocaleString()} followers
                     </p>
                   )}
-                  {gm.location && (
-                    <p className="text-sm text-muted-foreground mb-1">
-                      📍 {gm.location}
-                    </p>
-                  )}
-                </div>
-                {gm.followers && (
-                  <p className="text-xs text-muted-foreground mt-auto">
-                    👥 {gm.followers.toLocaleString()} followers
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
+                </CardContent>
+              </Card>
+            </Link>
+          )
+        })}
       </div>
 
       {/* Pagination */}

@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
-import { Loader2, ArrowLeft, Clock, Trophy, MapPin, AlertCircle, Zap, Timer, Target, Brain } from 'lucide-react'
+import { Loader2, ArrowLeft, Clock, Trophy, MapPin, AlertCircle, Zap, Timer, Target, Brain, Crown, Star, Sparkles } from 'lucide-react'
 import { usePlayerData } from '../hooks/useGrandmasters'
 
 
@@ -12,6 +12,8 @@ function GrandmasterProfile() {
   const [timeSinceLastOnline, setTimeSinceLastOnline] = useState<string>('')
 
   const { data: player, isLoading, error, isError } = usePlayerData(username || '')
+
+  const isSpecialProfile = username?.toLowerCase() === 'julianErnest'
 
   // Update the time since last online every second
   useEffect(() => {
@@ -64,8 +66,14 @@ function GrandmasterProfile() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center space-x-4">
+    <div className={`max-w-4xl mx-auto space-y-6 ${isSpecialProfile ? 'relative' : ''}`}>
+      {isSpecialProfile && (
+        <div className="absolute -top-4 -right-4 z-10">
+          <Sparkles className="w-8 h-8 text-yellow-500 animate-pulse" />
+        </div>
+      )}
+      
+      <div className={`flex items-center space-x-4 ${isSpecialProfile ? 'p-4 rounded-lg bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 border border-yellow-200 dark:border-yellow-700' : ''}`}>
         <Link to="/">
           <Button variant="outline" size="sm">
             <ArrowLeft className="w-4 h-4 mr-2" />
@@ -74,27 +82,44 @@ function GrandmasterProfile() {
         </Link>
         <div className="flex items-center space-x-4">
           <div className="relative">
+            {isSpecialProfile && (
+              <div className="absolute -top-2 -right-2 z-10">
+                <Crown className="w-6 h-6 text-yellow-500" />
+              </div>
+            )}
             {player.avatar ? (
               <img 
                 src={player.avatar} 
                 alt={`${player.username} avatar`}
-                className="w-16 h-16 rounded-full object-cover border-2 border-muted"
+                className={`w-16 h-16 rounded-full object-cover border-2 ${isSpecialProfile ? 'border-yellow-400' : 'border-muted'}`}
                 onError={(e) => {
                   e.currentTarget.style.display = 'none'
                   e.currentTarget.nextElementSibling?.classList.remove('hidden')
                 }}
               />
             ) : null}
-            <div className={`w-16 h-16 rounded-full bg-muted flex items-center justify-center border-2 border-muted ${player.avatar ? 'hidden' : ''}`}>
+            <div className={`w-16 h-16 rounded-full bg-muted flex items-center justify-center border-2 ${player.avatar ? 'hidden' : ''} ${isSpecialProfile ? 'border-yellow-400' : 'border-muted'}`}>
               <span className="text-2xl">♟️</span>
             </div>
           </div>
           <div>
-            <h1 className="text-3xl font-bold">{player.username}</h1>
-            {player.title && (
-              <Badge variant="secondary" className="text-lg px-3 py-1 mt-2">
-                {player.title}
-              </Badge>
+            <h1 className={`text-3xl font-bold flex items-center gap-2 ${isSpecialProfile ? 'text-yellow-700 dark:text-yellow-300' : ''}`}>
+              {player.username}
+              {isSpecialProfile && <Star className="w-6 h-6 text-yellow-500" />}
+            </h1>
+            <div className="flex items-center gap-2 mt-2">
+              {player.title && (
+                <Badge variant="secondary" className="text-lg px-3 py-1">
+                  {player.title}
+                </Badge>
+              )}
+            </div>
+            {isSpecialProfile && (
+              <div className="mt-3 p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-md border border-yellow-200 dark:border-yellow-700">
+                <p className="text-sm text-yellow-700 dark:text-yellow-300 font-medium">
+                  🎉 Welcome to your own profile! Thanks for building this amazing chess app! 🚀
+                </p>
+              </div>
             )}
           </div>
         </div>
